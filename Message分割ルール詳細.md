@@ -3,7 +3,7 @@
 message = [ ":" prefix SPACE ] command [ params ] crlf
 ```
 ※ 参考：同じ内容を RFC 1459（疑似 BNF）で書くと   
-`<message> ::= [':' <prefix> \<SPACE> ] <command> <params> <crlf>`
+`<message> ::= [':' <prefix> <SPACE> ] <command> <params> <crlf>`
 
 ## 記号の意味
 - =：定義（左の message は、右の並び順で構成される）
@@ -40,9 +40,9 @@ Modern IRC | 1つ以上の %x20（ASCII 0x20） | 許容する（複数のスペ
 
 仕様書 | 定義 | ポイント
 -- | -- | --
-RFC 1459 | <prefix> ::= <servername> \\| <nick> [ '!' <user> ] [ '@' <host> ] | nick!user、nick@host、nick!user@host のすべてを許容
+RFC 1459 | \<prefix> ::= \<servername> \\| \<nick> [ '!' \<user> ] [ '@' \<host> ] | nick!user、nick@host、nick!user@host のすべてを許容
 RFC 2812 | prefix = servername / ( nickname [ [ "!" user ] "@" host ] ) | !user は @host があるときだけ許容（nick!user 単体は不可）
-Modern IRC | <source> ::= <servername> / ( <nickname> [ "!" <user> ] [ "@" <host> ] ) | 呼び名が prefix から source に変わったが、形は RFC 1459 と同じ
+Modern IRC | \<source> ::= \<servername> / ( \<nickname> [ "!" \<user> ] [ "@" \<host> ] ) | 呼び名が prefix から source に変わったが、形は RFC 1459 と同じ
 
 ※ いずれも「サーバー名」または「ニックネーム（＋任意のユーザー名・ホスト名）」という送信元を表す構造  
 
@@ -77,9 +77,9 @@ NICK alice | 正常 | prefix なし、command = NICK
 
 仕様書 | 定義 | 読み方
 -- | -- | --
-RFC 1459 (2.3.1) | <command> ::= <letter> { <letter> } \\| <number> <number> <number> | 英字1文字以上の並び、または数字3文字
+RFC 1459 (2.3.1) | \<command> ::= \<letter> { \<letter> } \\| \<number> \<number> \<number> | 英字1文字以上の並び、または数字3文字
 RFC 2812 (2.3.1) | command = 1*letter / 3digit | 1*＝1回以上の繰り返し、3＝ちょうど3回
-Modern IRC | <command> ::= <letter>+ / <digit>{3} | +＝1回以上、{3}＝ちょうど3回
+Modern IRC | \<command> ::= \<letter>+ / \<digit>{3} | +＝1回以上、{3}＝ちょうど3回
 
 ※ ここでの letter は ASCII 英字（A-Z / a-z）、digit / number は ASCII 数字（0-9） のみ。
 
@@ -129,13 +129,13 @@ NI!CK alice / N1CK | "NI!CK alice" | 不正 | 英字のみ／3桁数字のルー
 42 alice / 1234 | "42 alice" | 不正 | 数字は3桁のみ許可
 
 # ⭐️params
-params（パラメータ）は、「通常の引数（<middle>）」と「コロン以降の長い引数（<trailing>）」の2種類を組み合わせた構造
+params（パラメータ）は、「通常の引数（\<middle>）」と「コロン以降の長い引数（\<trailing>）」の2種類を組み合わせた構造
 
 ## paramsの定義
 
 仕様書 | 定義 | ポイント
 -- | -- | --
-RFC 1459 (2.3.1) | <params> ::= \<SPACE> [ ':' <trailing> \\| <middle> <params> ] | \<SPACE> は1個以上の連続スペース。本文で「最大15個まで」と規定
+RFC 1459 (2.3.1) | \<params> ::= \<SPACE> [ ':' \<trailing> \\| \<middle> \<params> ] | \<SPACE> は1個以上の連続スペース。本文で「最大15個まで」と規定
 RFC 2812 (2.3.1) | params = *14( SPACE middle ) [ SPACE ":" trailing ] 等 | ABNF上で「最大15個」を明記（15個目は : 無しでも行末までを1つとみなす特例あり）
 Modern IRC | parameters = *( SPACE middle ) [ SPACE ":" trailing ] | 0個以上の middle と、任意の trailing（15個制限は実装依存）
 
