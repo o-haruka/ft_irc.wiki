@@ -35,3 +35,53 @@ flowchart TD
     style EraseChan fill:#e6ffe6,stroke:#009933,color:#333
 ```
 
+## テストケース
+
+### 準備
+**端末1（Alice：#test のオペレーター）**  
+PASS pass  
+NICK Alice  
+USER alice 0 * :Alice  
+JOIN #test  
+
+**端末2（Bob：#test の一般メンバー）**  
+PASS pass  
+NICK Bob  
+USER bob 0 * :Bob  
+JOIN #test  
+
+**端末3（Charlie：最初は部屋の外）**  
+PASS pass  
+NICK Charlie  
+USER charlie 0 * :Charlie  
+
+### 1. エラー系テスト
+
+| # | 確認項目 | 実行者 | 送信コマンド | 期待される結果 |
+|---|---|---|---|---|
+| 1 | 引数なし | Alice | `KICK` | `461` (`Not enough parameters`) |
+| 2 | 引数1つだけ | Alice | `KICK #test` | `461` (`Not enough parameters`) |
+| 3 | 存在しないチャンネル | Alice | `KICK #nochan Bob` | `403` (`No such channel`) |
+| 4 | 部屋の外から実行 | Charlie | `KICK #test Bob` | `442` (`You're not on that channel`) |
+| 5 | 非オペレーターが実行 | Bob | `KICK #test Alice` | `482` (`You're not channel operator`) |
+| 6 | 存在しないユーザー | Alice | `KICK #test Ghost` | `441` (`They aren't on that channel`) |
+| 7 | 部屋にいないユーザー | Alice | `KICK #test Charlie` | `441` (`They aren't on that channel`) |
+
+### 2. 正常系テスト
+
+| # | 確認項目 | 実行者 | 送信コマンド | 期待される結果 |
+|---|---|---|---|---|
+| 8 | 理由なしキック | Alice | `KICK #test Bob` | Alice・Bob 両方に `:Alice!... KICK #test Bob :Alice` が届き、Bob が退室 |
+| 9 | 理由ありキック | Alice | Bob 再JOIN後：`KICK #test Bob :Spam` | 両方に `:Alice!... KICK #test Bob :Spam` が届き、Bob が退室 |
+| 10 | 空コメント | Alice | Bob 再JOIN後：`KICK #test Bob :` | デフォルト理由 `:Alice` で両方に配信され、Bob が退室 |
+| 11 | 大文字・小文字混在 | Alice | Bob 再JOIN後：`KICK #TEST bob :case` | チャンネル名 `#test`・ニック `Bob` で正常に配信され、Bob が退室 |
+
+### 3. 複数指定・エッジケーステスト
+
+| # | 確認項目 | 実行者 | 送信コマンド | 期待される結果 |
+|---|---|---|---|---|
+| 12 | 複数人を同時キック | Alice | Bob・Charlie がJOIN後：`KICK #test Bob,Charlie :clean` | Bob用とCharlie用に **1通ずつ計2通** の `KICK` 通知が配信され、2人とも退室 |
+| 13 | 存在しない人が混在 | Alice | Bob がJOIN後：`KICK #test Ghost,Bob :partial` | Alice に `441 Ghost` が返りつつ、Bob は正常にキックされる |
+| 14 | 末尾・連続カンマ | Alice | Bob がJOIN後：`KICK #test ,Bob, :comma` | 空要素は無視され、Bob だけ正常にキックされる |
+| 15 | 先頭に自己キック | Alice | Bob がJOIN後：`KICK #test Alice,Bob :self` | Alice のみ退室してループ終了（Bob は `#test` に残る） |
+| 16 | 最後の1人が自己キック | Alice | `#solo` にJOIN後：`KICK #solo Alice :bye` | Alice に通知が届いて部屋が消滅。直後に `KICK #solo Alice` を打つと `403` が返る |
