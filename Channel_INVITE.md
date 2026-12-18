@@ -32,3 +32,22 @@ flowchart TD
 ```
 
 ## 通信シーケンス図（成功時のメッセージの流れ）
+```mermaid
+sequenceDiagram
+    participant Alice as Alice (送信者 / #test参加中)
+    participant Server as ft_irc (サーバー)
+    participant Bob as Bob (招待相手 / 未参加)
+    participant Charlie as Charlie (#testの他メンバー)
+
+    Alice->>Server: INVITE Bob #test
+    Note over Server: 各種エラーチェック通過<br/>#test の招待リストに Bob を登録
+    Server-->>Alice: :ft_irc 341 Alice Bob #test (RPL_INVITING)
+    Server-->>Bob: :Alice!user@host INVITE Bob #test
+    Note over Charlie: 通知なし（ブロードキャストしない）
+```
+
+### 他コマンドとの違い
+KICK / TOPIC との一番の違いは「ブロードキャストしないこと」。  
+KICK や TOPIC はチャンネル全員に通知しますが、INVITE は「送信者への 341」と「相手への INVITE」の2通だけ  
+
+
